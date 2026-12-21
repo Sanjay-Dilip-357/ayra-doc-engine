@@ -297,12 +297,19 @@ export function resolveTemplateSuite(raw: any): TemplateSuite {
     folder.includes('religion')
   );
 
-  const isUnmarried = Boolean(
-    data.is_unmarried ||
-    subfolder === 'unmarried' ||
-    folder.includes('unmarried') ||
-    data.marital_status === 'unmarried'
-  );
+  // The relation decides married vs unmarried: only "D/o" without a husband uses the unmarried
+  // templates. S/o, W/o and "D/o & W/o" (D/o + W/o husband) use the main templates, which have the
+  // W/o husband field. The folder flags are only a fallback for payloads without a relation.
+  const relation = String(raw?.UPDATE_RELATION ?? raw?.update_relation ?? '').trim().toUpperCase();
+  const hasHusband = String(data.spouseName1 || '').trim() !== '';
+  const isUnmarried = relation
+    ? relation === 'D/O' && !hasHusband
+    : Boolean(
+        data.is_unmarried ||
+        subfolder === 'unmarried' ||
+        folder.includes('unmarried') ||
+        data.marital_status === 'unmarried'
+      );
 
   if (isMinor) {
     return minorSuite;
