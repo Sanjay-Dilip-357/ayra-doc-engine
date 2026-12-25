@@ -100,7 +100,13 @@ export function normalizeData(raw: any): NormalizedData {
   const updateRelation = d.UPDATE_RELATION || d.update_relation || 'S/o';
   const wifeOf = d.WIFE_OF || d.wife_of || '';
   const spouseName1 = d.SPOUSE_NAME1 || d.spouse_name1 || '';
-  const updateAddress = d.UPDATE_ADDRESS || d.update_address || '';
+  // The pincode (documents created with one) prints right after the address: "BANGALORE - 560001".
+  // Older documents have no PINCODE and print exactly as before.
+  const baseAddress = String(d.UPDATE_ADDRESS || d.update_address || '').trim();
+  const pincode = String(d.PINCODE || d.pincode || '').trim();
+  const updateAddress = pincode && !baseAddress.includes(pincode)
+    ? [baseAddress.replace(/[\s,.\-]+$/, ''), pincode].filter(Boolean).join(' - ')
+    : baseAddress;
   const genderUpdate = d.GENDER_UPDATE || d.gender_update || d.gender || '';
   const castUpdate = d.CAST_UPDATE || d.cast_update || '';
   const phoneUpdate = d.PHONE_UPDATE || d.phone_update || '';
